@@ -1,0 +1,16 @@
+// arca-desk: Typed JSON-RPC IPC Bridge (JS <-> Arca)
+
+extern fn arca_desk_ipc_register(channel: string, handler: i64) -> i32
+extern fn arca_desk_ipc_dispatch(channel: string, payload_json: string) -> string
+
+struct IpcBridge {}
+
+extend IpcBridge {
+    fn register_handler(channel: string, handler_ptr: i64) -> i32 {
+        arca_desk_ipc_register(channel, handler_ptr)
+    }
+
+    fn dispatch(channel: string, payload_json: string) -> string {
+        arca_desk_ipc_dispatch(channel, payload_json)
+    }
+}

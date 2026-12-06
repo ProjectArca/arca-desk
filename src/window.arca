@@ -1,0 +1,28 @@
+// arca-desk: Window manipulation API
+
+extern fn arca_desk_set_title(win: i64, title: string) -> i32
+extern fn arca_desk_resize(win: i64, width: i32, height: i32) -> i32
+extern fn arca_desk_navigate(win: i64, url: string) -> i32
+extern fn arca_desk_eval_js(win: i64, js: string) -> i32
+
+struct DeskWindow {
+    handle: i64
+}
+
+extend DeskWindow {
+    fn set_title(self, title: string) -> i32 {
+        arca_desk_set_title(self.handle, title)
+    }
+
+    fn resize(self, width: i32, height: i32) -> i32 {
+        arca_desk_resize(self.handle, width, height)
+    }
+
+    fn navigate(self, url: string) -> i32 {
+        arca_desk_navigate(self.handle, url)
+    }
+
+    fn eval_js(self, js: string) -> i32 {
+        arca_desk_eval_js(self.handle, js)
+    }
+}
