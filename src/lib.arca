@@ -5,29 +5,33 @@ extern fn arca_desk_load_html(win: i64, html: string) -> i32
 extern fn arca_desk_run(win: i64) -> i32
 extern fn arca_desk_destroy(win: i64)
 
-struct WindowConfig {
+export struct WindowConfig {
     title: string
     width: i32
     height: i32
     frameless: bool
 }
 
-struct App {
+export struct App {
     win_handle: i64
     title: string
 }
 
 extend App {
-    fn new(title: string, width: i32, height: i32) -> App {
-        let h = arca_desk_window_create(title, width, height, 0);
+    export fn new(title: string, width: i32, height: i32) -> App {
+        let h = arca_desk_window_create(title, width, height, 0)
         App { win_handle: h, title: title }
     }
 
-    fn load_html(self, html: string) -> i32 {
+    export fn load_html(self, html: string) -> i32 {
         arca_desk_load_html(self.win_handle, html)
     }
 
-    fn run(self) -> i32 {
+    export fn run(self) -> i32 {
         arca_desk_run(self.win_handle)
+    }
+
+    export fn destroy(self) {
+        arca_desk_destroy(self.win_handle)
     }
 }
