@@ -1,0 +1,40 @@
+// arca-desk: Cross-Platform Desktop Framework (0.2026.12)
+// OS WebView (WKWebView / WebView2 / WebKitGTK) + Typed IPC Bridge + Vite Dev/Release
+
+extern fn arca_desk_window_create(title: string, width: i32, height: i32, frameless: i32) -> i64
+extern fn arca_desk_navigate(win: i64, url: string) -> i32
+extern fn arca_desk_eval_js(win: i64, js: string) -> i32
+extern fn arca_desk_run(win: i64) -> i32
+
+struct DeskWindow {
+    handle: i64
+    title: string
+    width: i32
+    height: i32
+    dev_url: string
+}
+
+extend DeskWindow {
+    fn new(title: string, width: i32, height: i32) -> DeskWindow {
+        let h = arca_desk_window_create(title, width, height, 0);
+        DeskWindow {
+            handle: h,
+            title: title,
+            width: width,
+            height: height,
+            dev_url: "http://localhost:5173"
+        }
+    }
+
+    fn navigate(self, url: string) -> i32 {
+        arca_desk_navigate(self.handle, url)
+    }
+
+    fn emit_ipc(self, channel: string, payload_json: string) -> i32 {
+        arca_desk_eval_js(self.handle, "window.__arca_ipc('" + channel + "'," + payload_json + ")")
+    }
+
+    fn run(self) -> i32 {
+        arca_desk_run(self.handle)
+    }
+}
