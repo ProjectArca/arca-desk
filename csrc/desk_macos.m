@@ -25,8 +25,10 @@
     NSString* reqId = dict[@"id"] ?: @"0";
 
     const char* result = arca_desk_ipc_dispatch([channel UTF8String], [payload UTF8String]);
-    NSString* jsResult = [NSString stringWithUTF8String:(result ? result : "{}")];
-    NSString* cb = [NSString stringWithFormat:@"window.__arca_resolve('%@', %@);", reqId, jsResult];
+    char* raw_cb = arca_desk_format_resolve_js([reqId UTF8String], result);
+    if (!raw_cb) return;
+    NSString* cb = [NSString stringWithUTF8String:raw_cb];
+    free(raw_cb);
     dispatch_async(dispatch_get_main_queue(), ^{
         [self.webview evaluateJavaScript:cb completionHandler:nil];
     });

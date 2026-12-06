@@ -116,10 +116,8 @@ static void on_linux_script_message(void* ucm, void* js_res, void* user_data) {
     extract_json_field(raw, "channel", channel, sizeof(channel));
     extract_json_field(raw, "payload", payload, sizeof(payload));
     const char* res = arca_desk_ipc_dispatch(channel, payload[0] ? payload : "{}");
-    size_t cb_cap = strlen(res ? res : "{}") + 128;
-    char* cb = (char*)malloc(cb_cap);
+    char* cb = arca_desk_format_resolve_js(req_id, res);
     if (cb) {
-        snprintf(cb, cb_cap, "window.__arca_resolve('%s', %s);", req_id[0] ? req_id : "0", res ? res : "{}");
         arca_desk_eval_js((int64_t)(intptr_t)w, cb);
         free(cb);
     }

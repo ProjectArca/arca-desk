@@ -13,6 +13,7 @@ int32_t arca_desk_load_html(int64_t win, const char* html);
 int32_t arca_desk_eval_js(int64_t win, const char* js);
 int32_t arca_desk_ipc_register(const char* channel, ArcaDeskIpcHandler handler);
 const char* arca_desk_ipc_dispatch(const char* channel, const char* payload_json);
+char* arca_desk_format_resolve_js(const char* req_id, const char* json_result);
 int32_t arca_desk_run(int64_t win);
 void arca_desk_destroy(int64_t win);
 

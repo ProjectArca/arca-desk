@@ -116,10 +116,8 @@ static HRESULT STDMETHODCALLTYPE on_web_message(void* self, ICoreWebView2* sende
             snprintf(payload, sizeof(payload), "%s", sep2 + 1);
         }
         const char* res = arca_desk_ipc_dispatch(channel, payload);
-        size_t jcap = strlen(res ? res : "{}") + 128;
-        char* js = (char*)malloc(jcap);
+        char* js = arca_desk_format_resolve_js(req_id, res);
         if (js) {
-            snprintf(js, jcap, "window.__arca_resolve('%s', %s);", req_id, res ? res : "{}");
             wchar_t* wjs = to_wide(js);
             wv2_eval(sender, wjs);
             free(wjs);
