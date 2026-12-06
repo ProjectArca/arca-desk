@@ -1,16 +1,44 @@
 // arca-desk: Cross-Platform Desktop Framework (0.2026.12)
-// OS WebView (WKWebView / WebView2 / WebKitGTK) + Typed IPC Bridge + Vite Dev/Release
+// OS WebView (WKWebView / WebView2 / WebKitGTK) + Typed IPC Bridge + System Tray + Vite Dev/Release
 
 extern fn arca_desk_window_create(title: string, width: i32, height: i32, frameless: i32) -> i64
+extern fn arca_desk_set_title(win: i64, title: string) -> i32
+extern fn arca_desk_resize(win: i64, width: i32, height: i32) -> i32
+extern fn arca_desk_set_tray(win: i64, enabled: i32) -> i32
 extern fn arca_desk_navigate(win: i64, url: string) -> i32
+extern fn arca_desk_ipc_dispatch(channel: string, payload_json: string) -> string
 extern fn arca_desk_eval_js(win: i64, js: string) -> i32
 extern fn arca_desk_run(win: i64) -> i32
+extern fn arca_desk_destroy(win: i64)
+
+struct WindowConfig {
+    title: string
+    width: i32
+    height: i32
+    frameless: bool
+    dev_mode: bool
+    dev_url: string
+}
+
+extend WindowConfig {
+    fn default(title: string) -> WindowConfig {
+        WindowConfig {
+            title: title,
+            width: 1280,
+            height: 800,
+            frameless: false,
+            dev_mode: true,
+            dev_url: "http://localhost:5173"
+        }
+    }
+}
 
 struct DeskWindow {
     handle: i64
     title: string
     width: i32
     height: i32
+    dev_mode: bool
     dev_url: string
 }
 
@@ -22,8 +50,33 @@ extend DeskWindow {
             title: title,
             width: width,
             height: height,
+            dev_mode: true,
             dev_url: "http://localhost:5173"
         }
+    }
+
+    fn frameless(title: string, width: i32, height: i32) -> DeskWindow {
+        let h = arca_desk_window_create(title, width, height, 1);
+        DeskWindow {
+            handle: h,
+            title: title,
+            width: width,
+            height: height,
+            dev_mode: false,
+            dev_url: "app://localhost/index.html"
+        }
+    }
+
+    fn set_title(self, title: string) -> i32 {
+        arca_desk_set_title(self.handle, title)
+    }
+
+    fn resize(self, width: i32, height: i32) -> i32 {
+        arca_desk_resize(self.handle, width, height)
+    }
+
+    fn enable_tray(self) -> i32 {
+        arca_desk_set_tray(self.handle, 1)
     }
 
     fn navigate(self, url: string) -> i32 {
@@ -34,7 +87,18 @@ extend DeskWindow {
         arca_desk_eval_js(self.handle, "window.__arca_ipc('" + channel + "'," + payload_json + ")")
     }
 
+    fn handle_ipc(self, channel: string, payload_json: string) -> string {
+        arca_desk_ipc_dispatch(channel, payload_json)
+    }
+
     fn run(self) -> i32 {
+        if self.dev_mode {
+            arca_desk_navigate(self.handle, self.dev_url);
+        }
         arca_desk_run(self.handle)
+    }
+
+    fn close(self) {
+        arca_desk_destroy(self.handle);
     }
 }
